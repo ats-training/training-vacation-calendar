@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- saved from url=(0072)file:///C:/Users/ashleyd/Downloads/training_group_vacation_calendar.html -->
+<!-- saved from url=(0074)file:///C:/Users/ashleyd/Downloads/training_group_vacation_calendar_2.html -->
 <html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -112,7 +112,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; p
     <div class="form-grid">
       <div class="form-row">
         <label class="form-label">Team member</label>
-        <select id="f-person"><option value="Ashley Derum">Ashley Derum</option><option value="Scott Unger">Scott Unger</option><option value="Brendon Mix">Brendon Mix</option><option value="Curtis Rice">Curtis Rice</option><option value="Mason Fox">Mason Fox</option><option value="Steve Tickner">Steve Tickner</option><option value="Chris McLeod">Chris McLeod</option><option value="Amanda Roberts">Amanda Roberts</option><option value="Nathan Lower">Nathan Lower</option></select>
+        <select id="f-person"><option value="Ashley D.">Ashley D.</option><option value="Scott U.">Scott U.</option><option value="Brendon M.">Brendon M.</option><option value="Curtis R.">Curtis R.</option><option value="Mason F.">Mason F.</option><option value="Steve T.">Steve T.</option><option value="Chris M.">Chris M.</option><option value="Amanda R.">Amanda R.</option><option value="Nathan L.">Nathan L.</option></select>
       </div>
       <div class="form-row">
         <label class="form-label">Leave type</label>
@@ -137,7 +137,7 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; p
     </div>
     <div class="form-row">
       <label class="form-label">Out of office contact</label>
-      <select id="f-coverage"><option value="">— None —</option><option value="Ashley Derum">Ashley Derum</option><option value="Scott Unger">Scott Unger</option><option value="Brendon Mix">Brendon Mix</option><option value="Curtis Rice">Curtis Rice</option><option value="Mason Fox">Mason Fox</option><option value="Steve Tickner">Steve Tickner</option><option value="Chris McLeod">Chris McLeod</option><option value="Amanda Roberts">Amanda Roberts</option><option value="Nathan Lower">Nathan Lower</option></select>
+      <select id="f-coverage"><option value="">— None —</option><option value="Ashley D.">Ashley D.</option><option value="Scott U.">Scott U.</option><option value="Brendon M.">Brendon M.</option><option value="Curtis R.">Curtis R.</option><option value="Mason F.">Mason F.</option><option value="Steve T.">Steve T.</option><option value="Chris M.">Chris M.</option><option value="Amanda R.">Amanda R.</option><option value="Nathan L.">Nathan L.</option></select>
     </div>
     <button class="btn-action" id="save-btn" onclick="addEntry()">✓ Save entry</button>
   </div>
@@ -175,15 +175,15 @@ body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; p
 <script>
 const EDITOR_PASSWORD = "automationcontrolstr@ining2026";
 const DEFAULT_MEMBERS = [
-  { name: "Ashley Derum", color: "#1D9E75" },
-  { name: "Scott Unger", color: "#378ADD" },
-  { name: "Brendon Mix", color: "#D4537E" },
-  { name: "Curtis Rice", color: "#BA7517" },
-  { name: "Mason Fox", color: "#7F77DD" },
-  { name: "Steve Tickner", color: "#639922" },
-  { name: "Chris McLeod", color: "#D85A30" },
-  { name: "Amanda Roberts", color: "#985BA0" },
-  { name: "Nathan Lower", color: "#188FA7" }
+  { name: "Ashley D.", color: "#1D9E75" },
+  { name: "Scott U.", color: "#378ADD" },
+  { name: "Brendon M.", color: "#D4537E" },
+  { name: "Curtis R.", color: "#BA7517" },
+  { name: "Mason F.", color: "#7F77DD" },
+  { name: "Steve T.", color: "#639922" },
+  { name: "Chris M.", color: "#D85A30" },
+  { name: "Amanda R.", color: "#985BA0" },
+  { name: "Nathan L.", color: "#188FA7" }
 ];
 const COLOR_PALETTE = [
   "#1D9E75","#378ADD","#D4537E","#BA7517","#7F77DD",
@@ -234,7 +234,7 @@ function getTextColor(hex) {
 
 function buildLegend() {
   document.getElementById('legend').innerHTML = members.map(m =>
-    `<div class="legend-item"><div class="legend-dot" style="background:${m.color}"></div><span>${m.name.split(' ')[0]} ${m.name.split(' ')[1][0]}.</span></div>`
+    `<div class="legend-item"><div class="legend-dot" style="background:${m.color}"></div><span>${m.name}</span></div>`
   ).join('');
 }
 
@@ -375,7 +375,7 @@ function renderCalendar() {
       chip.className = 'event-chip';
       chip.style.background = bg;
       chip.style.color = getTextColor(bg);
-      chip.textContent = `${e.person.split(' ')[0]} · ${e.type}`;
+      chip.textContent = `${e.person} · ${e.type}`;
       chip.onclick = (ev) => { ev.stopPropagation(); showDayModal(dateStr); };
       cell.appendChild(chip);
     });
