@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<!-- saved from url=(0072)file:///C:/Users/ashleyd/Downloads/training_group_vacation_calendar.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training Group Vacation Calendar</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; padding: 1rem; background: #fff; color: #111; }
+.cal-wrap { padding: 1rem 0; }
+.cal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; }
+.cal-title { font-size: 20px; font-weight: 500; }
+.nav-btn { background: none; border: 1px solid #ddd; border-radius: 8px; padding: 6px 14px; cursor: pointer; font-size: 14px; color: #555; }
+.nav-btn:hover { background: #f5f5f5; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 1.25rem; }
+.legend-item { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #555; }
+.legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+.grid-header { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; margin-bottom: 2px; }
+.grid-header div { text-align: center; font-size: 11px; font-weight: 500; color: #aaa; padding: 4px 0; text-transform: uppercase; letter-spacing: 0.05em; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; }
+.cal-day { min-height: 88px; background: #fff; border: 1px solid #eee; border-radius: 6px; padding: 5px 6px; transition: border-color 0.1s; }
+.cal-day.other-month { background: #fafafa; opacity: 0.5; }
+.cal-day.today { border-color: #378ADD; }
+.cal-day.editor-mode { cursor: pointer; }
+.cal-day.editor-mode:hover { border-color: #ccc; background: #f9f9f9; }
+.day-num { font-size: 12px; font-weight: 500; color: #888; margin-bottom: 3px; }
+.today .day-num { color: #378ADD; }
+.event-chip { font-size: 10px; padding: 1px 5px; border-radius: 3px; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.6; cursor: pointer; }
+.more-label { font-size: 10px; color: #bbb; margin-top: 1px; cursor: pointer; }
+.section-divider { border-top: 1px solid #eee; margin-top: 1rem; padding-top: 1rem; }
+.form-row { margin-bottom: 10px; }
+.form-label { font-size: 12px; color: #666; margin-bottom: 4px; display: block; }
+.form-row input, .form-row select { width: 100%; font-size: 13px; padding: 6px 8px; border: 1px solid #ddd; border-radius: 8px; background: #fff; color: #111; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.btn-action { width: 100%; padding: 8px; background: none; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; font-size: 13px; color: #111; margin-top: 8px; }
+.btn-action:hover { background: #f5f5f5; }
+.btn-icon { padding: 6px 10px; background: none; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; font-size: 13px; color: #888; }
+.btn-icon:hover { background: #f5f5f5; color: #c00; }
+.toggle-link { font-size: 12px; color: #378ADD; cursor: pointer; margin-top: 1rem; display: inline-block; border: none; background: none; padding: 0; margin-right: 1rem; }
+.tabs { display: flex; border-bottom: 1px solid #eee; }
+.tab-btn { background: none; border: none; border-bottom: 2px solid transparent; padding: 6px 14px; font-size: 13px; cursor: pointer; color: #888; margin-bottom: -1px; }
+.tab-btn.active { color: #111; border-bottom-color: #111; font-weight: 500; }
+.tab-panel { display: none; padding-top: 1rem; }
+.tab-panel.active { display: block; }
+.roster-row { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #eee; font-size: 13px; }
+.roster-row:last-child { border-bottom: none; }
+.roster-swatch { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; border: 1px solid #ddd; }
+.roster-name { flex: 1; color: #111; }
+.color-palette { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.color-swatch { width: 22px; height: 22px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; flex-shrink: 0; }
+.color-swatch.selected { border-color: #333; }
+.access-bar { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: #f5f5f5; margin-bottom: 1rem; font-size: 12px; }
+.access-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: #ccc; }
+.access-dot.editor { background: #1D9E75; }
+.access-label { color: #666; flex: 1; }
+.lock-btn { font-size: 12px; color: #378ADD; background: none; border: none; cursor: pointer; padding: 0; }
+.status-msg { font-size: 12px; padding: 6px 10px; border-radius: 8px; margin-bottom: 10px; }
+.status-msg.error { background: #fef2f2; color: #c00; }
+.status-msg.success { background: #f0fdf4; color: #166534; }
+.modal-overlay { display: none; background: rgba(0,0,0,0.4); position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal-box { background: #fff; border: 1px solid #ddd; border-radius: 12px; padding: 1.25rem; max-width: 400px; width: 90%; position: relative; max-height: 80vh; overflow-y: auto; }
+.modal-close-btn { position: absolute; top: 12px; right: 14px; background: none; border: none; cursor: pointer; font-size: 18px; color: #888; line-height: 1; }
+.modal-title { font-size: 16px; font-weight: 500; margin-bottom: 1rem; }
+.modal-entry { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 12px; font-size: 13px; }
+.modal-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; }
+.modal-name { font-weight: 500; }
+.modal-meta { color: #666; font-size: 12px; margin-top: 2px; }
+.modal-coverage { font-size: 12px; color: #666; margin-top: 3px; }
+.hint { font-size: 11px; color: #aaa; margin-top: 6px; }
+.spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid #ddd; border-top-color: #378ADD; border-radius: 50%; animation: spin 0.6s linear infinite; vertical-align: middle; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="cal-wrap">
+  <div class="access-bar">
+    <div class="access-dot" id="access-dot"></div>
+    <span class="access-label" id="access-label">Viewing as read-only</span>
+    <button class="lock-btn" id="lock-btn" onclick="toggleAuth()">🔒 Editor login</button>
+  </div>
+
+  <div id="auth-panel" style="display:none;" class="section-divider">
+    <div class="form-row" style="margin-bottom:8px;">
+      <label class="form-label">Editor password</label>
+      <input type="password" id="auth-input" placeholder="Enter password" onkeydown="if(event.key===&#39;Enter&#39;)submitAuth()">
+    </div>
+    <div id="auth-msg"></div>
+    <button class="btn-action" onclick="submitAuth()">Sign in as editor</button>
+  </div>
+
+  <div class="cal-header">
+    <button class="nav-btn" onclick="changeMonth(-1)">‹</button>
+    <div class="cal-title" id="cal-title">May 2026</div>
+    <button class="nav-btn" onclick="changeMonth(1)">›</button>
+  </div>
+  <div class="legend" id="legend"><div class="legend-item"><div class="legend-dot" style="background:#1D9E75"></div><span>Ashley D.</span></div><div class="legend-item"><div class="legend-dot" style="background:#378ADD"></div><span>Scott U.</span></div><div class="legend-item"><div class="legend-dot" style="background:#D4537E"></div><span>Brendon M.</span></div><div class="legend-item"><div class="legend-dot" style="background:#BA7517"></div><span>Curtis R.</span></div><div class="legend-item"><div class="legend-dot" style="background:#7F77DD"></div><span>Mason F.</span></div><div class="legend-item"><div class="legend-dot" style="background:#639922"></div><span>Steve T.</span></div><div class="legend-item"><div class="legend-dot" style="background:#D85A30"></div><span>Chris M.</span></div><div class="legend-item"><div class="legend-dot" style="background:#985BA0"></div><span>Amanda R.</span></div><div class="legend-item"><div class="legend-dot" style="background:#188FA7"></div><span>Nathan L.</span></div></div>
+  <div class="grid-header">
+    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+  </div>
+  <div class="cal-grid" id="cal-grid"><div class="cal-day other-month"><div class="day-num">26</div></div><div class="cal-day other-month"><div class="day-num">27</div></div><div class="cal-day other-month"><div class="day-num">28</div></div><div class="cal-day other-month"><div class="day-num">29</div></div><div class="cal-day other-month"><div class="day-num">30</div></div><div class="cal-day"><div class="day-num">1</div></div><div class="cal-day"><div class="day-num">2</div></div><div class="cal-day"><div class="day-num">3</div></div><div class="cal-day"><div class="day-num">4</div></div><div class="cal-day"><div class="day-num">5</div></div><div class="cal-day"><div class="day-num">6</div></div><div class="cal-day"><div class="day-num">7</div></div><div class="cal-day"><div class="day-num">8</div></div><div class="cal-day"><div class="day-num">9</div></div><div class="cal-day"><div class="day-num">10</div></div><div class="cal-day"><div class="day-num">11</div></div><div class="cal-day"><div class="day-num">12</div></div><div class="cal-day"><div class="day-num">13</div></div><div class="cal-day today"><div class="day-num">14</div></div><div class="cal-day"><div class="day-num">15</div></div><div class="cal-day"><div class="day-num">16</div></div><div class="cal-day"><div class="day-num">17</div></div><div class="cal-day"><div class="day-num">18</div></div><div class="cal-day"><div class="day-num">19</div></div><div class="cal-day"><div class="day-num">20</div></div><div class="cal-day"><div class="day-num">21</div></div><div class="cal-day"><div class="day-num">22</div></div><div class="cal-day"><div class="day-num">23</div></div><div class="cal-day"><div class="day-num">24</div></div><div class="cal-day"><div class="day-num">25</div></div><div class="cal-day"><div class="day-num">26</div></div><div class="cal-day"><div class="day-num">27</div></div><div class="cal-day"><div class="day-num">28</div></div><div class="cal-day"><div class="day-num">29</div></div><div class="cal-day"><div class="day-num">30</div></div><div class="cal-day"><div class="day-num">31</div></div><div class="cal-day other-month"><div class="day-num">1</div></div><div class="cal-day other-month"><div class="day-num">2</div></div><div class="cal-day other-month"><div class="day-num">3</div></div><div class="cal-day other-month"><div class="day-num">4</div></div><div class="cal-day other-month"><div class="day-num">5</div></div><div class="cal-day other-month"><div class="day-num">6</div></div></div>
+
+  <div id="editor-tools" style="display:none; margin-top:1rem;">
+    <button class="toggle-link" onclick="showPanel(&#39;pto-panel&#39;)">+ Add time off</button>
+    <button class="toggle-link" onclick="showPanel(&#39;roster-panel&#39;)">👥 Manage team</button>
+    <p class="hint">Tip: click any day to pre-fill the start date</p>
+  </div>
+
+  <div id="pto-panel" style="display:none;" class="section-divider">
+    <div id="pto-msg"></div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label class="form-label">Team member</label>
+        <select id="f-person"><option value="Ashley Derum">Ashley Derum</option><option value="Scott Unger">Scott Unger</option><option value="Brendon Mix">Brendon Mix</option><option value="Curtis Rice">Curtis Rice</option><option value="Mason Fox">Mason Fox</option><option value="Steve Tickner">Steve Tickner</option><option value="Chris McLeod">Chris McLeod</option><option value="Amanda Roberts">Amanda Roberts</option><option value="Nathan Lower">Nathan Lower</option></select>
+      </div>
+      <div class="form-row">
+        <label class="form-label">Leave type</label>
+        <select id="f-type">
+          <option>PTO</option>
+          <option>Holiday</option>
+          <option>Travel</option>
+          <option>Conference</option>
+          <option>Sick</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-row">
+        <label class="form-label">Start date</label>
+        <input type="date" id="f-start">
+      </div>
+      <div class="form-row">
+        <label class="form-label">End date</label>
+        <input type="date" id="f-end">
+      </div>
+    </div>
+    <div class="form-row">
+      <label class="form-label">Out of office contact</label>
+      <select id="f-coverage"><option value="">— None —</option><option value="Ashley Derum">Ashley Derum</option><option value="Scott Unger">Scott Unger</option><option value="Brendon Mix">Brendon Mix</option><option value="Curtis Rice">Curtis Rice</option><option value="Mason Fox">Mason Fox</option><option value="Steve Tickner">Steve Tickner</option><option value="Chris McLeod">Chris McLeod</option><option value="Amanda Roberts">Amanda Roberts</option><option value="Nathan Lower">Nathan Lower</option></select>
+    </div>
+    <button class="btn-action" id="save-btn" onclick="addEntry()">✓ Save entry</button>
+  </div>
+
+  <div id="roster-panel" style="display:none;" class="section-divider">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="switchTab(&#39;roster-list&#39;)">Current team</button>
+      <button class="tab-btn" onclick="switchTab(&#39;roster-add&#39;)">Add member</button>
+    </div>
+    <div id="roster-list" class="tab-panel active">
+      <div id="roster-rows"></div>
+    </div>
+    <div id="roster-add" class="tab-panel">
+      <div class="form-row">
+        <label class="form-label">Full name</label>
+        <input type="text" id="r-name" placeholder="e.g. Jordan Smith">
+      </div>
+      <div class="form-row">
+        <label class="form-label">Color</label>
+        <div class="color-palette" id="color-palette"></div>
+      </div>
+      <button class="btn-action" onclick="addMember()">Add to team</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modal-overlay" onclick="if(event.target===this)this.classList.remove(&#39;open&#39;)">
+  <div class="modal-box">
+    <button class="modal-close-btn" onclick="document.getElementById(&#39;modal-overlay&#39;).classList.remove(&#39;open&#39;)" aria-label="Close">×</button>
+    <div class="modal-title" id="modal-title"></div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<script>
+const EDITOR_PASSWORD = "automationcontrolstr@ining2026";
+const DEFAULT_MEMBERS = [
+  { name: "Ashley Derum", color: "#1D9E75" },
+  { name: "Scott Unger", color: "#378ADD" },
+  { name: "Brendon Mix", color: "#D4537E" },
+  { name: "Curtis Rice", color: "#BA7517" },
+  { name: "Mason Fox", color: "#7F77DD" },
+  { name: "Steve Tickner", color: "#639922" },
+  { name: "Chris McLeod", color: "#D85A30" },
+  { name: "Amanda Roberts", color: "#985BA0" },
+  { name: "Nathan Lower", color: "#188FA7" }
+];
+const COLOR_PALETTE = [
+  "#1D9E75","#378ADD","#D4537E","#BA7517","#7F77DD",
+  "#639922","#D85A30","#985BA0","#188FA7","#E24B4A",
+  "#0F6E56","#185FA5","#993556","#3B6D11","#854F0B",
+  "#533AB7","#188FA7","#0C447C","#4A1B0C","#27500A"
+];
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+let currentDate = new Date();
+let currentYear = currentDate.getFullYear();
+let currentMonth = currentDate.getMonth();
+let isEditor = false;
+let selectedColor = COLOR_PALETTE[0];
+let activePanel = null;
+let members = [...DEFAULT_MEMBERS];
+let entries = [];
+
+function loadData() {
+  try {
+    const m = localStorage.getItem('vacal_members');
+    const e = localStorage.getItem('vacal_entries');
+    if (m) members = JSON.parse(m);
+    if (e) entries = JSON.parse(e);
+  } catch(err) {}
+  buildLegend();
+  buildPersonSelect();
+  buildCoverageSelect();
+  renderCalendar();
+}
+
+function saveData() {
+  try {
+    localStorage.setItem('vacal_members', JSON.stringify(members));
+    localStorage.setItem('vacal_entries', JSON.stringify(entries));
+  } catch(err) {}
+}
+
+function getMemberColor(name) {
+  const m = members.find(x => x.name === name);
+  return m ? m.color : '#888';
+}
+
+function getTextColor(hex) {
+  const r = parseInt(hex.slice(1,3),16), g = parseInt(hex.slice(3,5),16), b = parseInt(hex.slice(5,7),16);
+  return (r*299+g*587+b*114)/1000 > 128 ? '#2C2C2A' : '#fff';
+}
+
+function buildLegend() {
+  document.getElementById('legend').innerHTML = members.map(m =>
+    `<div class="legend-item"><div class="legend-dot" style="background:${m.color}"></div><span>${m.name.split(' ')[0]} ${m.name.split(' ')[1][0]}.</span></div>`
+  ).join('');
+}
+
+function buildPersonSelect() {
+  document.getElementById('f-person').innerHTML = members.map(m =>
+    `<option value="${m.name}">${m.name}</option>`
+  ).join('');
+}
+
+function buildCoverageSelect() {
+  document.getElementById('f-coverage').innerHTML =
+    '<option value="">— None —</option>' +
+    members.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+}
+
+function buildRosterRows() {
+  document.getElementById('roster-rows').innerHTML = members.map((m, i) =>
+    `<div class="roster-row">
+      <div class="roster-swatch" style="background:${m.color}"></div>
+      <div class="roster-name">${m.name}</div>
+      <button class="btn-icon" onclick="removeMember(${i})">&#128465;</button>
+    </div>`
+  ).join('');
+}
+
+function buildColorPalette() {
+  document.getElementById('color-palette').innerHTML = COLOR_PALETTE.map(c =>
+    `<div class="color-swatch${c === selectedColor ? ' selected' : ''}" style="background:${c}" onclick="selectColor('${c}')"></div>`
+  ).join('');
+}
+
+function selectColor(hex) { selectedColor = hex; buildColorPalette(); }
+
+function toggleAuth() {
+  const p = document.getElementById('auth-panel');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+}
+
+function submitAuth() {
+  const val = document.getElementById('auth-input').value;
+  const msg = document.getElementById('auth-msg');
+  if (val === EDITOR_PASSWORD) {
+    isEditor = true;
+    document.getElementById('auth-panel').style.display = 'none';
+    document.getElementById('auth-input').value = '';
+    document.getElementById('access-dot').className = 'access-dot editor';
+    document.getElementById('access-label').textContent = 'Signed in as editor';
+    document.getElementById('lock-btn').textContent = 'Sign out';
+    document.getElementById('lock-btn').onclick = signOut;
+    document.getElementById('editor-tools').style.display = 'block';
+    msg.innerHTML = '';
+    renderCalendar();
+  } else {
+    msg.innerHTML = '<div class="status-msg error">Incorrect password.</div>';
+  }
+}
+
+function signOut() {
+  isEditor = false;
+  document.getElementById('access-dot').className = 'access-dot';
+  document.getElementById('access-label').textContent = 'Viewing as read-only';
+  document.getElementById('lock-btn').textContent = '🔒 Editor login';
+  document.getElementById('lock-btn').onclick = toggleAuth;
+  document.getElementById('editor-tools').style.display = 'none';
+  document.getElementById('pto-panel').style.display = 'none';
+  document.getElementById('roster-panel').style.display = 'none';
+  activePanel = null;
+  renderCalendar();
+}
+
+function getEntriesForDay(dateStr) {
+  return entries.filter(e => {
+    const s = new Date(e.start + 'T00:00:00');
+    const end = new Date(e.end + 'T00:00:00');
+    const d = new Date(dateStr + 'T00:00:00');
+    return d >= s && d <= end;
+  });
+}
+
+function formatDate(str) {
+  return new Date(str + 'T00:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+
+function handleDayClick(dateStr, hasEntries) {
+  if (isEditor) {
+    openPtoForm(dateStr);
+  } else if (hasEntries) {
+    showDayModal(dateStr);
+  }
+}
+
+function openPtoForm(dateStr) {
+  const panel = document.getElementById('pto-panel');
+  panel.style.display = 'block';
+  activePanel = 'pto-panel';
+  document.getElementById('roster-panel').style.display = 'none';
+  document.getElementById('f-start').value = dateStr;
+  document.getElementById('f-end').value = dateStr;
+  document.getElementById('f-person').focus();
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function renderCalendar() {
+  document.getElementById('cal-title').textContent = `${MONTHS[currentMonth]} ${currentYear}`;
+  const grid = document.getElementById('cal-grid');
+  grid.innerHTML = '';
+  const firstDay = new Date(currentYear, currentMonth, 1).getDay();
+  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const daysInPrev = new Date(currentYear, currentMonth, 0).getDate();
+  const todayStr = currentDate.toISOString().split('T')[0];
+  const totalCells = Math.ceil((firstDay + daysInMonth) / 7) * 7;
+
+  for (let i = 0; i < totalCells; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'cal-day';
+    let dateStr, otherMonth = false;
+    if (i < firstDay) {
+      const d = daysInPrev - firstDay + i + 1;
+      dateStr = `${currentYear}-${String(currentMonth === 0 ? 12 : currentMonth).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      otherMonth = true;
+    } else if (i >= firstDay + daysInMonth) {
+      const d = i - firstDay - daysInMonth + 1;
+      dateStr = `${currentYear}-${String(currentMonth === 11 ? 1 : currentMonth + 2).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      otherMonth = true;
+    } else {
+      const d = i - firstDay + 1;
+      dateStr = `${currentYear}-${String(currentMonth + 1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    }
+    if (otherMonth) cell.classList.add('other-month');
+    if (dateStr === todayStr) cell.classList.add('today');
+    if (isEditor) cell.classList.add('editor-mode');
+    cell.innerHTML = `<div class="day-num">${parseInt(dateStr.split('-')[2])}</div>`;
+    const dayEntries = getEntriesForDay(dateStr);
+
+    dayEntries.slice(0, 3).forEach(e => {
+      const bg = getMemberColor(e.person);
+      const chip = document.createElement('div');
+      chip.className = 'event-chip';
+      chip.style.background = bg;
+      chip.style.color = getTextColor(bg);
+      chip.textContent = `${e.person.split(' ')[0]} · ${e.type}`;
+      chip.onclick = (ev) => { ev.stopPropagation(); showDayModal(dateStr); };
+      cell.appendChild(chip);
+    });
+
+    if (dayEntries.length > 3) {
+      const more = document.createElement('div');
+      more.className = 'more-label';
+      more.textContent = `+${dayEntries.length - 3} more`;
+      more.onclick = (ev) => { ev.stopPropagation(); showDayModal(dateStr); };
+      cell.appendChild(more);
+    }
+
+    const captured = dateStr;
+    const hasEnt = dayEntries.length > 0;
+    cell.onclick = () => handleDayClick(captured, hasEnt);
+    grid.appendChild(cell);
+  }
+}
+
+function showDayModal(dateStr) {
+  const dayEntries = getEntriesForDay(dateStr);
+  if (!dayEntries.length) return;
+  document.getElementById('modal-title').textContent = new Date(dateStr + 'T00:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric' });
+  document.getElementById('modal-body').innerHTML = dayEntries.map(e => {
+    const bg = getMemberColor(e.person);
+    const coverageHtml = e.coverage
+      ? `<div class="modal-coverage">Coverage: ${e.coverage}</div>`
+      : '';
+    return `<div class="modal-entry">
+      <div class="modal-dot" style="background:${bg}"></div>
+      <div>
+        <div class="modal-name">${e.person} <span style="font-weight:400;font-size:12px;color:#666">${e.type}</span></div>
+        <div class="modal-meta">${formatDate(e.start)} – ${formatDate(e.end)}</div>
+        ${coverageHtml}
+      </div>
+    </div>`;
+  }).join('');
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function changeMonth(dir) {
+  currentMonth += dir;
+  if (currentMonth > 11) { currentMonth = 0; currentYear++; }
+  if (currentMonth < 0) { currentMonth = 11; currentYear--; }
+  renderCalendar();
+}
+
+function showPanel(id) {
+  const panels = ['pto-panel', 'roster-panel'];
+  panels.forEach(p => {
+    document.getElementById(p).style.display = (p === id && activePanel !== id) ? 'block' : 'none';
+  });
+  activePanel = activePanel === id ? null : id;
+  if (id === 'roster-panel' && activePanel === id) buildRosterRows();
+}
+
+function switchTab(id) {
+  document.querySelectorAll('.tab-btn').forEach((btn, i) => {
+    btn.classList.toggle('active', ['roster-list','roster-add'][i] === id);
+  });
+  document.querySelectorAll('.tab-panel').forEach(p => {
+    p.classList.toggle('active', p.id === id);
+  });
+  if (id === 'roster-add') buildColorPalette();
+}
+
+function addEntry() {
+  const person = document.getElementById('f-person').value;
+  const start = document.getElementById('f-start').value;
+  const end = document.getElementById('f-end').value;
+  const type = document.getElementById('f-type').value;
+  const coverage = document.getElementById('f-coverage').value;
+  const msg = document.getElementById('pto-msg');
+  if (!person || !start || !end) { msg.innerHTML = '<div class="status-msg error">Please fill in all required fields.</div>'; return; }
+  if (end < start) { msg.innerHTML = '<div class="status-msg error">End date must be after start date.</div>'; return; }
+  entries.push({ person, start, end, type, coverage: coverage || null });
+  saveData();
+  renderCalendar();
+  msg.innerHTML = '<div class="status-msg success">Entry saved.</div>';
+  document.getElementById('f-end').value = '';
+  setTimeout(() => { msg.innerHTML = ''; }, 2500);
+}
+
+function removeMember(i) {
+  if (!confirm(`Remove ${members[i].name} from the roster?`)) return;
+  members.splice(i, 1);
+  saveData();
+  buildLegend();
+  buildPersonSelect();
+  buildCoverageSelect();
+  buildRosterRows();
+  renderCalendar();
+}
+
+function addMember() {
+  const name = document.getElementById('r-name').value.trim();
+  if (!name) { alert('Please enter a name.'); return; }
+  if (members.find(m => m.name.toLowerCase() === name.toLowerCase())) { alert('Already on the roster.'); return; }
+  members.push({ name, color: selectedColor });
+  saveData();
+  buildLegend();
+  buildPersonSelect();
+  buildCoverageSelect();
+  buildRosterRows();
+  renderCalendar();
+  document.getElementById('r-name').value = '';
+  switchTab('roster-list');
+}
+
+loadData();
+</script>
+
+
+</body></html>
